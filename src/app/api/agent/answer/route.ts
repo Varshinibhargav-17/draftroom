@@ -1,4 +1,4 @@
-﻿import { AgentRequestError } from "@fal-ai/client";
+import { AgentRequestError } from "@fal-ai/client";
 import { validAnswer } from "@/lib/agent/answers";
 import { answerLiveResponse } from "@/lib/fal/agent";
 import { answerMockResponse } from "@/lib/mock/agent";
@@ -12,7 +12,8 @@ function validId(value: unknown): value is string {
 }
 export async function POST(request: Request): Promise<Response> {
   const mode = process.env.AGENT_MODE;
-  if (mode !== "mock" && mode !== "live") return fail(503, "missing_configuration", "Set AGENT_MODE to mock or live.");
+  if (mode === "demo") return fail(400, "unsupported", "Cloudflare demo does not support clarification or approval actions.");
+  if (mode !== "mock" && mode !== "live") return fail(503, "missing_configuration", "Set AGENT_MODE to mock, live, or demo.");
   let body: unknown;
   try { body = await request.json(); } catch { return fail(400, "invalid_json", "A JSON request body is required."); }
   if (!body || typeof body !== "object" || Array.isArray(body)) return fail(400, "invalid_request", "A JSON object is required.");

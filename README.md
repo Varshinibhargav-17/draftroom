@@ -3,51 +3,66 @@
 
 A conversational AI creative workspace built for the GoStudio.ai Product Engineering Intern assignment.
 
+Draftroom helps users turn their ideas into visual concepts through conversation, without needing to understand AI models or complex generation settings.
+
 ## Version 1 — Implemented
 
-- Conversational workspace for exploring and creating visual concepts.
-- fal Agent SDK integration with request status polling.
-- Clarification questions and generation approvals.
-- Image previews, downloads and follow-up refinement.
-- Browser-local conversation history.
-- Responsive interface and error handling.
-- Separate mock and live execution modes.
+- Conversational creative workspace with starter prompts
+- fal Agent SDK integration
+- Asynchronous response polling and progress updates
+- Clarification questions and generation approvals
+- Image previews, downloads and refinement workflow
+- Browser-local conversation history
+- Responsive interface and error handling
+- Mock mode for testing agent interactions
+- Supplementary Cloudflare integration for real image generation
 
-The mock workflows have been tested. Live media generation is implemented but remains unverified because the fal account is currently locked due to insufficient credits.
+Mock agent workflows and Cloudflare image generation have been tested successfully. Live fal generation remains unverified due to an account restriction.
 
 ## Version 2 — Planned
 
-- Image and video uploads: enable users to work with their own creative assets.
-- Video generation and playback: support more creative output formats.
-- Streaming responses: provide more immediate feedback.
-- Model selection and cost estimates: give users more control over quality and spending.
-- Authentication and database-backed history: support secure access across devices.
-- Reusable creative skills: simplify recurring creative workflows.
+- Media uploads — allow users to work with existing creative assets.
+- Video generation and playback — expand creative possibilities.
+- Streaming responses — provide more immediate feedback.
+- Model selection and cost estimates — improve control over generation.
+- Authentication and persistent storage — support cross-device access.
+- Reusable creative skills — simplify recurring creative workflows.
 
-## Overview
+## Product Demonstration
 
-Draftroom helps users turn an initial idea into a visual concept through conversation, without requiring them to understand individual AI models or generation parameters.
+[Watch the Draftroom demonstration](https://drive.google.com/file/d/13-aRxVU4liOjkoExQR4K9Vto0qpm5hgo/view?usp=sharing)
 
-The interface focuses on a simple workflow: describe an idea, review or clarify it when necessary, generate media, and refine the result.
+The recording demonstrates real prompt-to-image generation, image previews and downloads using the supplementary Cloudflare integration.
+
+The primary fal Agent SDK implementation is included in this repository.
+
+## Product Approach
+
+Creative AI tools can feel overwhelming to first-time users, particularly when they require an understanding of different models and generation parameters.
+
+Draftroom focuses on an approachable, image-first experience. Users can begin with an idea, describe their requirements through conversation and gradually refine their visual concepts.
 
 ## Tech Stack
 
-- Next.js 16 and React 19
+- Next.js
+- React
 - TypeScript
 - Tailwind CSS
 - fal Agent SDK (`@fal-ai/client`)
+- Cloudflare Workers AI
 - Next.js Route Handlers
 - Browser localStorage
 
 ## Getting Started
 
-Requirements:
+### Prerequisites
 
-- Node.js 22.22 or later
+- Node.js 22 or later
 - npm
-- A funded fal account and an AGENT-scoped API key for live generation
+- A funded fal account and AGENT-scoped API key for live mode
+- A Cloudflare account and Workers AI credentials for supplementary image generation
 
-Clone the repository:
+### Installation
 
 ```bash
 git clone https://github.com/Varshinibhargav-17/draftroom.git
@@ -57,33 +72,32 @@ npm ci
 
 Create a `.env.local` file using `.env.example` as a reference.
 
-### Mock Mode
+### Execution Modes
+
+Draftroom supports three independent execution modes.
+
+#### 1. Mock Mode
 
 ```env
 AGENT_MODE=mock
-FAL_KEY=
 ```
 
-Start the application:
+Mock mode requires no external API credentials or credits.
 
-```bash
-npm run dev
-```
+It supports testing conversation flows, progress updates, clarification questions, approval controls, image previews and refinement interactions.
 
-Open http://localhost:3000.
+Mock outputs are simulated and do not represent actual AI-generated media.
 
-Mock mode requires no API key or credits. All responses and sample media are explicitly labelled as simulated.
-
-### Live Mode
+#### 2. Live Mode — fal Agent SDK
 
 ```env
 AGENT_MODE=live
 FAL_KEY=your_agent_api_key
 ```
 
-Use an API key created with the AGENT permission preset. Keep the key on the server and never commit it to GitHub.
+An AGENT-scoped API key and a funded, unlocked fal account are required.
 
-If the AGENT preset is unavailable in the fal dashboard, the official fal CLI supports creating it:
+If the AGENT preset is unavailable in the fal dashboard, the key can be created using the official fal CLI:
 
 ```bash
 pip install --upgrade fal
@@ -91,47 +105,68 @@ fal auth login
 fal keys create --preset AGENT --desc "Draftroom"
 ```
 
-This method was successfully used during development.
+#### 3. Supplementary Image Generation — Cloudflare
 
-Restart the application after changing the environment variables and start a new conversation when switching modes.
+```env
+AGENT_MODE=demo
+CLOUDFLARE_ACCOUNT_ID=your_account_id
+CLOUDFLARE_API_TOKEN=your_api_token
+```
 
-Live mode requires a funded, unlocked fal account. Generation can incur charges.
+This mode uses Cloudflare Workers AI with FLUX.1 Schnell to generate real images from text prompts.
+
+It supports image generation, previews and downloads. The fal agent's clarification, approval and artifact-refinement workflows are not supported in this mode.
+
+The Cloudflare integration is supplementary and does not replace the primary fal Agent SDK implementation.
+
+Keep all API credentials server-side and never commit `.env.local` to GitHub.
+
+### Run the Application
+
+```bash
+npm run dev
+```
+
+Open `http://localhost:3000` or the port displayed in the terminal.
+
+Restart the application after changing environment variables.
 
 ## Architecture
 
-Draftroom uses a Next.js full-stack architecture:
+Draftroom separates the user interface, conversation state and generation providers.
 
-- `src/components` — chat workspace, sidebar, responses and input controls.
-- `src/hooks` — chat state, polling and conversation history.
-- `src/app/api/agent` — server-side request, retrieval and answer endpoints.
-- `src/lib/fal` — live fal Agent SDK integration.
-- `src/lib/mock` — simulated provider for offline testing.
-- `src/types` — shared API response and request types.
+- `src/components` — chat interface, sidebar and response components.
+- `src/hooks` — conversation state, history and response polling.
+- `src/app/api` — server-side API endpoints.
+- `src/lib/fal` — primary fal Agent SDK integration.
+- `src/lib/mock` — simulated agent workflows.
+- `src/lib/cloudflare` — supplementary real image generation.
+- `src/types` — shared request and response types.
 
-Both providers return a shared response format, allowing the interface to work consistently in mock and live modes.
+The fal integration uses `responses.create`, `responses.retrieve` and `responses.answer` to manage asynchronous agent responses and user interactions.
 
-The live integration uses `responses.create`, `responses.retrieve` and `responses.answer`. Generation review is requested before generation. Image refinement references an existing artifact within its conversation.
+Provider credentials remain on the server.
 
 ## Testing
 
-Use the following prompts in mock mode:
+### Mock Agent Workflows
 
 | Prompt | Expected behaviour |
 | --- | --- |
-| Create a minimalist product photograph | Simulated response with progress updates |
+| Create a minimalist product photograph | Simulated response and progress updates |
 | mock: clarification | Interactive clarification questions |
-| mock: approval | Approve or reject a simulated generation |
+| mock: approval | Generation approval or rejection |
 | mock: media | Sample image preview and download |
 
 After submitting `mock: media`, select **Refine image** and enter a follow-up prompt to test the refinement workflow.
 
-Additional checks:
+### Real Image Generation
 
-- Create, reopen and delete conversations.
-- Refresh the page to verify local history.
-- Verify that switching modes does not mix mock and live conversations.
+In Cloudflare mode, try:
 
-Run the development checks:
+> Create a premium skincare product photo with a green glass bottle on a cream pedestal, soft natural sunlight and a minimalist background.
+
+### Development Checks
 
 ```bash
 npm run lint
@@ -139,24 +174,49 @@ npx tsc --noEmit
 npm run build
 ```
 
-TypeScript, ESLint and production build checks passed during development.
+ESLint, TypeScript and production build checks passed during development.
+
+## Implementation Challenge
+
+During development, the fal dashboard did not display the required AGENT permission preset. This was resolved by creating an AGENT-scoped API key through the official fal CLI.
+
+Subsequent live SDK testing returned an "Account is locked" error. The account had no credits, and the minimum available credit purchase was $10.
+
+Rather than stopping at a simulated prototype, I continued testing the agent interactions in mock mode and integrated Cloudflare Workers AI as a supplementary provider to validate the prompt-to-image experience.
+
+The original fal Agent SDK implementation remains intact.
+
+## Testing Status
+
+| Functionality | Status |
+| --- | --- |
+| Conversational interface | Tested |
+| Conversation history | Tested |
+| Mock clarification and approvals | Tested |
+| Mock refinement workflow | Tested |
+| Cloudflare image generation | Tested |
+| Image previews and downloads | Tested |
+| Live fal Agent SDK generation | Implemented, not verified |
+
+A reviewer with an active, funded fal account can configure live mode to evaluate the primary integration.
 
 ## Current Limitations
 
-- Live media generation has not yet been verified. An AGENT-scoped key was successfully created through the official fal CLI, but live SDK testing returned "Account is locked". The account has no credits, and the minimum top-up displayed is $10.
-- Mock images are static test fixtures, not AI-generated output.
-- Conversation history is browser-local and is not synchronized across devices.
-- Mock response state is process-local and may be lost after a server restart or when requests reach different server instances.
-- Provider media links may expire.
-- Authentication and public live-mode spending protections are outside the current prototype scope.
+- Live fal generation requires further verification.
+- Cloudflare mode supports text-to-image generation without advanced agent interactions.
+- Conversation history is stored locally in the browser.
+- Cloudflare-generated images are stored temporarily in server memory and may become unavailable after expiration or a server restart.
+- Authentication and public deployment spending protections are outside the current prototype scope.
 
-A reviewer with a funded AGENT-scoped key can configure live mode and evaluate the integration locally.
+## Product Write-up
+
+[Read the product engineering write-up](./WRITEUP.md)
 
 ## References
 
 - [fal Agent SDK](https://fal.ai/docs/documentation/agent/sdk)
-- [Agent SDK Quickstart](https://fal.ai/docs/documentation/agent/sdk/quickstart)
-- [Agent Media](https://fal.ai/docs/documentation/agent/sdk/media)
+- [fal Agent SDK Quickstart](https://fal.ai/docs/documentation/agent/sdk/quickstart)
+- [Cloudflare Workers AI](https://developers.cloudflare.com/workers-ai/)
 
 ## Author
 

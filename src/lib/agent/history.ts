@@ -1,4 +1,4 @@
-﻿import type { AgentAnswerRequest, AgentSnapshot, ImageReference } from "@/types/agent";
+import type { AgentAnswerRequest, AgentMode, AgentSnapshot, ImageReference } from "@/types/agent";
 
 export interface HistoryTurn {
   id: number;
@@ -18,10 +18,10 @@ export interface Conversation {
   createdAt: string;
   updatedAt: string;
   providerConversationId: string | null;
-  mode: "mock" | "live";
+  mode: AgentMode;
   messages: HistoryTurn[];
 }
-export const HISTORY_KEY = "draftroom.conversations.v1";
+export const HISTORY_KEY = "draftroom.cloudflare-demo.conversations.v1";
 
 type Obj = Record<string, unknown>;
 function obj(value: unknown): value is Obj { return !!value && typeof value === "object" && !Array.isArray(value); }
@@ -33,7 +33,7 @@ function snapshotValid(value: unknown, mode: string): boolean {
   return value.pendingSubmission === undefined || (obj(value.pendingSubmission) && string(value.pendingSubmission.inputRequestId) && obj(value.pendingSubmission.error) && typeof value.pendingSubmission.error.message === "string");
 }
 function conversationValid(value: unknown): value is Conversation {
-  if (!obj(value) || !string(value.id) || !string(value.title) || !string(value.createdAt) || !string(value.updatedAt) || !Number.isFinite(Date.parse(value.createdAt)) || !Number.isFinite(Date.parse(value.updatedAt)) || !(value.mode === "mock" || value.mode === "live") || !(value.providerConversationId === null || string(value.providerConversationId)) || !Array.isArray(value.messages)) return false;
+  if (!obj(value) || !string(value.id) || !string(value.title) || !string(value.createdAt) || !string(value.updatedAt) || !Number.isFinite(Date.parse(value.createdAt)) || !Number.isFinite(Date.parse(value.updatedAt)) || !(value.mode === "mock" || value.mode === "live" || value.mode === "demo") || !(value.providerConversationId === null || string(value.providerConversationId)) || !Array.isArray(value.messages)) return false;
   const mode = value.mode;
   return value.messages.every((turn: unknown) => obj(turn) && Number.isSafeInteger(turn.id) && typeof turn.prompt === "string" && (turn.error === null || typeof turn.error === "string") && (turn.snapshot === null || snapshotValid(turn.snapshot, mode)) && (turn.reference === undefined || (obj(turn.reference) && string(turn.reference.artifactId) && string(turn.reference.url) && typeof turn.reference.simulated === "boolean")) && (turn.answeredInputs === undefined || (Array.isArray(turn.answeredInputs) && turn.answeredInputs.every((entry: unknown) => obj(entry) && string(entry.key) && typeof entry.summary === "string"))) && (turn.savedAnswer == null || (obj(turn.savedAnswer) && string(turn.savedAnswer.responseId) && string(turn.savedAnswer.inputRequestId) && string(turn.savedAnswer.idempotencyKey) && obj(turn.savedAnswer.answer))));
 }

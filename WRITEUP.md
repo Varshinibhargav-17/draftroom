@@ -1,61 +1,54 @@
+
 # Draftroom — Product Engineering Write-up
 
 ## Version 1
 
 - Conversational creative workspace
-
 - fal Agent SDK integration and progress polling
-
 - Clarification questions and generation approvals
-
-- Image previews, downloads and refinement
-
-- Local conversation history
-
-- Separate mock and live modes
+- Image previews, downloads and refinement workflow
+- Browser-local conversation history
+- Mock agent testing and supplementary real image generation
 
 ## Version 2
 
 - Media uploads — work with existing creative assets.
+- Video generation — expand creative possibilities.
+- Streaming responses — improve conversational feedback.
+- Model selection and cost estimates — give users greater control.
+- Authentication and persistent history — support cross-device access.
+- Reusable skills — simplify repetitive creative tasks.
 
-- Video generation and playback — expand creative possibilities.
+## The Problem
 
-- Streaming — provide faster conversational feedback.
+While exploring existing AI creative platforms, I noticed that the first-time experience could feel overwhelming, especially for someone unfamiliar with different models and generation settings.
 
-- Model selection and cost estimates — improve control over generation.
-
-- Authentication and persistent storage — support secure, cross-device access.
-
-- Reusable skills — reduce repetitive creative work.
-
-## Problem
-
-While exploring existing creative AI tools, I felt that the first-time user experience could be overwhelming. Users often need to understand models, configurations and generation options before they can explore an idea.
-
-With Draftroom, I wanted to make that process feel more conversational. The user should be able to describe what they want without first learning how the underlying generation system works.
+With Draftroom, I wanted to simplify that experience. A user should be able to start with an idea and gradually develop it through conversation without having to understand the underlying technology.
 
 ## Product Decisions
 
-I prioritized the conversation, visible progress, clarification questions, generation approvals and image refinement. These features support the journey from an initial idea to an improved result.
+I prioritized the conversational interface, visible generation progress, clarification questions, approval controls and image refinement. I also included conversation history so users could revisit previous ideas without starting over.
 
-I also included conversation history so users can return to earlier ideas without starting over.
-
-Rather than introducing authentication, multiple media formats and advanced configurations immediately, I focused on keeping the initial experience simple and making the core integration understandable.
+I deliberately kept the interface minimal and focused on image generation instead of introducing authentication, video generation and advanced configuration within the initial time budget.
 
 ## Implementation and Challenges
 
-I built Draftroom with Next.js, TypeScript and the fal Agent SDK, keeping provider credentials on the server.
+I built Draftroom using Next.js, TypeScript and the fal Agent SDK, keeping the provider logic separate from the interface and credentials on the server.
 
-One challenge was obtaining the required AGENT-scoped key because the dashboard did not expose that preset. After investigating the official fal CLI source, I successfully created the key through the CLI.
+One challenge was obtaining an AGENT-scoped API key, as the required preset was not available in my fal dashboard. After investigating the official fal CLI, I successfully created the required key.
 
-I also separated mock and live execution so that interface behaviour, approvals, history and refinement could be tested independently of paid generation.
+However, further testing returned an account-lock error, and the minimum available credit purchase was $10.
 
-Mock workflows and production build checks passed. However, live SDK testing returned "Account is locked" due to the account's credit limitation. Actual image generation therefore remains unverified. This limitation is documented rather than presenting simulated output as real generation.
+Rather than stopping at a simulated prototype, I tested the agent interaction workflows in mock mode and added Cloudflare Workers AI as a supplementary image generation provider.
+
+This allowed me to validate actual prompt-to-image generation, previews and downloads while preserving the original fal Agent SDK implementation. The attached demonstration shows the Cloudflare generation flow, while live fal generation remains unverified.
 
 ## What I Learned
 
-This assignment helped me understand that building an AI product involves more than connecting a model to an interface. Managing asynchronous responses, preserving conversation context, handling uncertain requests and communicating failures are equally important.
+Building Draftroom helped me understand that an AI product is not just about connecting a model to an interface. The first-time user experience, asynchronous responses, conversation context and failure handling are equally important.
 
-With more time, my immediate priority would be verifying live generation, followed by media uploads and improving the responsiveness of the conversation.
+Separating the generation provider from the interface also allowed me to continue testing despite an external dependency being unavailable.
+
+My immediate next priority would be verifying the live fal integration, followed by media uploads and video generation.
 
 S Varshini

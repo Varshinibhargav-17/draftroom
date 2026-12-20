@@ -8,9 +8,9 @@ import { useAgentChat } from "@/hooks/use-agent-chat";
 import type { ImageReference } from "@/types/agent";
 
 const starters = [
-  { icon: Lightbulb, title: "Explore an idea", prompt: "Help me explore a visual direction for a new idea." },
-  { icon: ImagePlus, title: "Create an image", prompt: "Create an image of a sunlit reading nook with warm, natural textures." },
-  { icon: PenLine, title: "Refine a concept", prompt: "Help me refine a visual concept and suggest ways to make it stronger." },
+  { icon: Lightbulb, title: "Explore an idea", prompt: "Help me explore a visual direction for a new idea.", demoPrompt: "Create an image of an imaginative concept for a new creative idea." },
+  { icon: ImagePlus, title: "Create an image", prompt: "Create an image of a sunlit reading nook with warm, natural textures.", demoPrompt: "Create an image of a sunlit reading nook with warm, natural textures." },
+  { icon: PenLine, title: "Refine a concept", prompt: "Help me refine a visual concept and suggest ways to make it stronger.", demoPrompt: "Create a polished image of a thoughtful visual concept with balanced composition and detail." },
 ];
 
 export function ChatWorkspace() {
@@ -73,7 +73,7 @@ export function ChatWorkspace() {
             {sidebarOpen !== true && <button type="button" onClick={() => setSidebarOpen(true)} aria-label="Open sidebar" aria-controls="sidebar" aria-expanded={false} className={`${sidebarOpen === null ? "md:hidden " : ""}rounded-md p-2 text-[#69736a] hover:bg-[#edeee9] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#243d35]`}><PanelLeftOpen size={20} strokeWidth={1.7} /></button>}
             <span className="text-[13px] font-medium text-[#4c554d]">{currentTitle || "New conversation"}</span>
           </div>
-          <span className="text-right text-[11px] leading-4 text-[#69796d]">{mode === "mock" ? "Mock mode · No AI media is generated" : mode === "live" ? "Live mode" : modeError ? "Mode unavailable" : "Checking mode…"}</span>
+          <span className="text-right text-[11px] leading-4 text-[#69796d]">{mode === "mock" ? "Mock mode · No AI media is generated" : mode === "demo" ? "" : mode === "live" ? "Live mode" : modeError ? "Mode unavailable" : "Checking mode…"}</span>
         </header>
 
         <div ref={scrollRef} onScroll={(event) => { const container = event.currentTarget; nearBottomRef.current = container.scrollHeight - container.scrollTop - container.clientHeight <= 80; }} className="flex min-h-0 flex-1 flex-col overflow-y-auto">
@@ -83,17 +83,17 @@ export function ChatWorkspace() {
             <div className="mx-auto flex w-full max-w-[760px] flex-1 flex-col justify-center px-6 pb-8 pt-16 sm:px-10 sm:pb-14">
               <div className="mb-7 flex h-12 w-12 items-center justify-center rounded-2xl border border-[#dce3db] bg-[#edf2eb] text-[#365749]"><Sparkles size={21} strokeWidth={1.5} /></div>
               <h1 className="text-[35px] font-medium leading-[1.15] tracking-[-0.055em] text-[#24352c] sm:text-[48px]">Start with an idea.</h1>
-              <p className="mt-4 max-w-md text-[15px] leading-7 text-[#7a8279]">Create and refine images through conversation. Describe what you have in mind to get started.</p>
+              <p className="mt-4 max-w-md text-[15px] leading-7 text-[#7a8279]">{mode === "demo" ? "Create images through conversation. Describe what you have in mind to get started." : "Create and refine images through conversation. Describe what you have in mind to get started."}</p>
               <div className="mt-12 border-t border-[#e3e5de] pt-5">
                 <p className="text-[11px] font-medium text-[#8a9188]">Not sure where to begin? Try one of these</p>
                 <div className="mt-3 grid gap-2 sm:grid-cols-3">
-                  {starters.map(({ icon: Icon, title, prompt }) => <button key={title} type="button" onClick={() => { setDraft(prompt); textareaRef.current?.focus(); }} className="group flex min-h-[72px] items-center gap-3 rounded-xl border border-[#e5e7e0] bg-white/60 px-4 text-left transition hover:border-[#b9c8ba] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#243d35]"><Icon size={17} strokeWidth={1.6} className="shrink-0 text-[#748a79]" /><span className="flex-1 text-[12px] font-medium text-[#4d5a4f]">{title}</span><ArrowRight size={14} className="text-[#a6afa5] transition group-hover:translate-x-0.5" /></button>)}
+                  {starters.map(({ icon: Icon, title, prompt, demoPrompt }) => <button key={title} type="button" disabled={mode === "demo" && (!historyReady || active || waiting || modeMismatch)} onClick={() => { if (mode === "demo") { if (submitPrompt(demoPrompt)) { setDraft(""); setReference(null); } } else { setDraft(prompt); textareaRef.current?.focus(); } }} className="group flex min-h-[72px] items-center gap-3 rounded-xl border border-[#e5e7e0] bg-white/60 px-4 text-left transition hover:border-[#b9c8ba] hover:bg-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#243d35]"><Icon size={17} strokeWidth={1.6} className="shrink-0 text-[#748a79]" /><span className="flex-1 text-[12px] font-medium text-[#4d5a4f]">{title}</span><ArrowRight size={14} className="text-[#a6afa5] transition group-hover:translate-x-0.5" /></button>)}
                 </div>
               </div>
             </div>
           ) : (
             <div aria-live="polite" className="mx-auto w-full max-w-[760px] flex-1 space-y-8 px-6 py-12 sm:px-10">
-              {turns.map((turn) => <div key={turn.id} className="space-y-5"><div className="ml-auto w-fit max-w-[90%] whitespace-pre-wrap rounded-2xl rounded-tr-sm bg-[#e8ede6] px-5 py-3.5 text-sm leading-6 text-[#283a2f]">{turn.reference && <span className="mb-1 block text-xs text-[#63796a]">{turn.reference.simulated ? "Reference: simulated test asset" : "Image reference attached"}</span>}{turn.prompt}</div><ChatResponse turn={turn} active={active || modeMismatch || !mode} onRefine={(image) => { setPreviewFailed(false); setReference(image); textareaRef.current?.focus(); }} onAnswer={(responseId, inputId, value) => { answer(turn.id, responseId, inputId, value); }} onRetry={() => { retryAnswer(turn.id); }} /></div>)}
+              {turns.map((turn) => <div key={turn.id} className="space-y-5"><div className="ml-auto w-fit max-w-[90%] whitespace-pre-wrap rounded-2xl rounded-tr-sm bg-[#e8ede6] px-5 py-3.5 text-sm leading-6 text-[#283a2f]">{turn.reference && <span className="mb-1 block text-xs text-[#63796a]">{turn.reference.simulated ? "Reference: simulated test asset" : "Image reference attached"}</span>}{turn.prompt}</div><ChatResponse turn={turn} demoMode={mode === "demo"} active={active || modeMismatch || !mode} onRefine={(image) => { setPreviewFailed(false); setReference(image); textareaRef.current?.focus(); }} onAnswer={(responseId, inputId, value) => { answer(turn.id, responseId, inputId, value); }} onRetry={() => { retryAnswer(turn.id); }} /></div>)}
             </div>
           )}
           </div>

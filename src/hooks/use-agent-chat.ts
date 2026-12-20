@@ -1,8 +1,8 @@
-﻿"use client";
+"use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { AgentAnswer } from "@fal-ai/client";
-import type { AgentAnswerRequest, AgentApiError, AgentSnapshot, ImageReference } from "@/types/agent";
+import type { AgentAnswerRequest, AgentApiError, AgentMode, AgentSnapshot, ImageReference } from "@/types/agent";
 import { conversationTitle, type Conversation, type HistoryTurn } from "@/lib/agent/history";
 import { useConversationHistory } from "./use-conversation-history";
 
@@ -28,13 +28,13 @@ export function useAgentChat() {
   const turnsRef = useRef<ChatTurn[]>([]);
   const currentRef = useRef<Conversation | null>(null);
   const [currentId, setCurrentId] = useState<string | null>(null);
-  const [mode, setMode] = useState<"mock" | "live" | null>(null);
+  const [mode, setMode] = useState<AgentMode | null>(null);
   const [modeError, setModeError] = useState<string | null>(null);
   useEffect(() => {
     const controller = new AbortController();
     fetch("/api/agent/mode", { signal: controller.signal, cache: "no-store" }).then(async (response) => {
       const data = await response.json();
-      if (!response.ok || (data.mode !== "mock" && data.mode !== "live")) throw new Error(data.error?.message || "Could not determine agent mode.");
+      if (!response.ok || (data.mode !== "mock" && data.mode !== "live" && data.mode !== "demo")) throw new Error(data.error?.message || "Could not determine agent mode.");
       setMode(data.mode);
     }).catch((error) => { if (!controller.signal.aborted) setModeError(error instanceof Error ? error.message : "Could not determine agent mode."); });
     return () => controller.abort();
@@ -152,6 +152,7 @@ export function useAgentChat() {
 
   const submit = useCallback((prompt: string, reference?: ImageReference) => {
     if (activeRef.current || waitingRef.current || !prompt.trim() || !history.ready || !mode || (currentRef.current && currentRef.current.mode !== mode)) return false;
+    if (mode === "demo" && reference) return false;
     if (reference && (!conversationRef.current || !turnsRef.current.some((turn) => turn.snapshot?.artifacts.some((artifact) => artifact.id === reference.artifactId)))) return false;
     if (!currentRef.current) {
       const now = new Date().toISOString();
@@ -164,7 +165,7 @@ export function useAgentChat() {
   }, [start, updateTurns, history.ready, mode]);
 
   const answer = useCallback((turnId: number, responseId: string, inputRequestId: string, value: AgentAnswer) => {
-    if (activeRef.current || savedAnswerRef.current || !mode || currentRef.current?.mode !== mode) return false;
+    if (activeRef.current || savedAnswerRef.current || !mode || mode === "demo" || currentRef.current?.mode !== mode) return false;
     const command: AgentAnswerRequest = { responseId, inputRequestId, answer: value, idempotencyKey: crypto.randomUUID() };
     savedAnswerRef.current = { turnId, command };
     updateTurns((current) => current.map((turn) => turn.id === turnId ? { ...turn, answerError: null, retryAnswer: false, savedAnswer: command } : turn));
@@ -172,7 +173,7 @@ export function useAgentChat() {
   }, [start, updateTurns, mode]);
   const retryAnswer = useCallback((turnId: number) => {
     const saved = savedAnswerRef.current;
-    if (!saved || saved.turnId !== turnId || activeRef.current || !mode || currentRef.current?.mode !== mode) return false;
+    if (!saved || saved.turnId !== turnId || activeRef.current || !mode || mode === "demo" || currentRef.current?.mode !== mode) return false;
     updateTurns((current) => current.map((turn) => turn.id === turnId ? { ...turn, answerError: null, retryAnswer: false } : turn));
     return start(turnId, async (signal) => readResponse(await fetch("/api/agent/answer", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...saved.command, expectedMode: currentRef.current?.mode }), signal })), true);
   }, [start, updateTurns, mode]);

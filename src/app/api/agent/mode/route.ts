@@ -1,16 +1,16 @@
-﻿import { connection } from "next/server";
+import { connection } from "next/server";
 
 export async function GET() {
   await connection();
 
   const mode = process.env.AGENT_MODE;
 
-  if (mode !== "mock" && mode !== "live") {
+  if (mode !== "mock" && mode !== "live" && mode !== "demo") {
     return Response.json(
       {
         error: {
           code: "missing_configuration",
-          message: "Set AGENT_MODE to mock or live.",
+          message: "Set AGENT_MODE to mock, live, or demo.",
         },
       },
       {

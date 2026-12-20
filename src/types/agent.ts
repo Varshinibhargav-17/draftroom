@@ -1,10 +1,12 @@
 import type { AgentAnswer, AgentArtifact, AgentInputRequest, AgentStatus } from "@fal-ai/client";
 
+export type AgentMode = "mock" | "live" | "demo";
+
 export type AgentPhase = "queued" | "running" | "waiting_for_input" | "cancelling" | "finished";
 
 /** Provider artifacts and input requests retain their SDK fields, including file URLs and questions. */
 export interface AgentSnapshot {
-  mode: "mock" | "live";
+  mode: AgentMode;
   simulated: boolean;
   responseId: string;
   conversationId: string;
