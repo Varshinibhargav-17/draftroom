@@ -1,0 +1,10 @@
+﻿<svg xmlns="http://www.w3.org/2000/svg" width="800" height="600" viewBox="0 0 800 600" role="img" aria-labelledby="title desc">
+  <title id="title">Draftroom mock sample image</title>
+  <desc id="desc">A simple illustration of a ceramic vase and leaves, used only for testing.</desc>
+  <rect width="800" height="600" fill="#eae8dd"/>
+  <rect y="435" width="800" height="165" fill="#d8d4c3"/>
+  <path d="M335 244 C270 186 248 136 278 94 C330 108 367 158 365 235 M402 235 C415 156 465 98 526 111 C521 173 480 218 422 252" fill="#91a897" stroke="#5f7967" stroke-width="7"/>
+  <path d="M370 266 C369 191 384 141 408 84 M398 267 C431 196 463 158 498 140" fill="none" stroke="#5f7967" stroke-width="8"/>
+  <path d="M323 238 H477 L461 391 Q455 449 400 449 Q345 449 339 391 Z" fill="#f7f4ea" stroke="#a4a08e" stroke-width="6"/>
+  <text x="400" y="540" fill="#5a665b" font-family="sans-serif" font-size="23" text-anchor="middle" letter-spacing="3">MOCK TEST ASSET · NOT AI GENERATED</text>
+</svg>
