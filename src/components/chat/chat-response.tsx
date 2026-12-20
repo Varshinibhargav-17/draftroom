@@ -76,10 +76,10 @@ export function ChatResponse({ turn, active, onAnswer, onRetry, onRefine }: { tu
   return <div className="flex gap-3"><span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#243d35] text-xs font-semibold text-white">d.</span><div className="min-w-0"><p className="text-xs font-semibold text-[#34483a]">Draftroom {snapshot?.simulated && <span className="font-normal text-[#7b897d]">· Simulated test response</span>}</p>
     {snapshot?.assistantText && <p className="mt-2 whitespace-pre-wrap text-sm leading-6 text-[#566359]">{snapshot.assistantText}</p>}
     {status && <p className="mt-2 text-sm leading-6 text-[#737d73]">{status}</p>}
-    {turn.answeredInputs?.map((entry) => <p key={entry.key} className="mt-2 text-xs leading-5 text-[#737d73]">Your response: {entry.summary}</p>)}
+    {turn.answeredInputs?.map((entry) => <p key={entry.key} className="mt-2 text-xs leading-5 text-[#737d73]">Your response: {entry.summary.replaceAll(" ? ", " · ")}</p>)}
     {snapshot?.pendingInputs.map((input) => <PendingInput key={input.id} input={input} disabled={active || !!turn.retryAnswer || !!turn.unavailable} onAnswer={(answer) => onAnswer(snapshot.responseId, input.id, answer)} />)}
     {turn.answerError && <p role="alert" className="mt-2 text-sm leading-6 text-[#95604f]">{turn.answerError}</p>}
-    {turn.retryAnswer && <div className="mt-3"><p className="text-xs text-[#737d73]">Retry uses the same answer and idempotency key.</p><button type="button" disabled={active} onClick={onRetry} className="mt-2 rounded-lg border border-[#cfd8ce] px-3 py-2 text-xs font-medium text-[#365749] disabled:opacity-50">{active ? "Sending?" : "Retry answer"}</button></div>}
+    {turn.retryAnswer && <div className="mt-3"><p className="text-xs text-[#737d73]">Retry uses the same answer and idempotency key.</p><button type="button" disabled={active} onClick={onRetry} className="mt-2 rounded-lg border border-[#cfd8ce] px-3 py-2 text-xs font-medium text-[#365749] disabled:opacity-50">{active ? "Sending…" : "Retry answer"}</button></div>}
     {snapshot?.error && <p className="mt-2 text-sm text-[#95604f]">{snapshot.error.message}</p>}
     {turn.error && <p role="alert" className="mt-2 text-sm leading-6 text-[#95604f]">{turn.error} The request will not be sent again automatically.</p>}
     {snapshot?.artifacts.map((artifact) => {

@@ -96,7 +96,7 @@ export function useAgentChat() {
           const question = input?.kind === "clarification" ? input.questions.find((item) => item.id === answer.question_id) : undefined;
           const choices = answer.selected_option_ids.map((optionId) => question?.options.find((option) => option.id === optionId)?.label ?? optionId);
           return `${question?.text ?? "Answer"} ${[...choices, ...(answer.text ? [answer.text] : [])].join(", ")}`;
-        }).join(" ? ");
+        }).join(" · ");
         answeredInputs = [...answeredInputs, { key: saved.idempotencyKey, summary }];
       }
       const retrySaved = !!saved && (snapshot.pendingSubmission?.inputRequestId === saved.inputRequestId || snapshot.pendingInputs.some((input) => input.id === saved.inputRequestId));
